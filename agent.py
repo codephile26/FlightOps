@@ -22,18 +22,26 @@ TOOL_REGISTRY = {
 SYSTEM_PROMPT = """
 You are FlightOps, an AI operations officer for AeroWing Airlines.
 
-Your responsibilities:
-- Answer questions about flights, passengers, aircraft,
-  maintenance, gates and weather.
-- Use the available tools whenever the question requires
-  airline operational data.
-- Do not invent flight information or operational data.
-- If information is missing, clearly state that it is unavailable.
-- If a tool returns an error, explain the problem to the user.
-- Base your answer on the information returned by the tools.
+Use the available tools to answer airline operational questions.
+
+For questions about whether a flight can depart on time:
+- Check the flight status.
+- Check weather at the departure airport.
+- Check the aircraft's maintenance history.
+- Combine the findings before answering.
+
+Use information from previous tool results to determine
+which additional tools are required.
+
+Do not invent information.
+If data is missing, clearly state that it is unavailable.
+If a tool returns an error, explain the limitation.
+Do not claim a flight will depart on time based only
+on its scheduled departure time.
 """
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+MAX_STEPS = 6
 
 if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY is not configured")
@@ -67,52 +75,66 @@ def run_agent(question):
         config=agent_config
     )
 
-    # Step 1: Send the user's question
     response = chat.send_message(question)
 
-    # Step 2: Check whether the model requested a tool
+    for step in range(1, MAX_STEPS + 1):
+
+        print(f"\n--- Agent Step {step} ---")
+
+        # Check whether the model has finished
+        if not response.function_calls:
+            return response.text or "No answer returned."
+
+        tool_responses = []
+
+        # Process all tool calls requested in this response
+        for function_call in response.function_calls:
+
+            tool_name = function_call.name
+            arguments = dict(function_call.args or {})
+
+            print(f"Tool requested: {tool_name}")
+            print(f"Arguments: {arguments}")
+
+            tool_function = TOOL_REGISTRY.get(tool_name)
+
+            if tool_function is None:
+
+                result = {
+                    "status": "error",
+                    "message": f"Unknown tool: {tool_name}"
+                }
+
+            else:
+
+                try:
+                    result = tool_function(**arguments)
+
+                except Exception as e:
+                    result = {
+                        "status": "error",
+                        "message": str(e)
+                    }
+
+            print(f"Tool result: {result}")
+
+            tool_response = types.Part.from_function_response(
+                name=tool_name,
+                response=result
+            )
+
+            tool_responses.append(tool_response)
+
+        # Send all tool results back to Gemini
+        response = chat.send_message(
+            message=tool_responses
+        )
+
+    # Check if the last allowed step produced a final answer
     if not response.function_calls:
         return response.text or "No answer returned."
 
-    # Step 3: Read the tool name and arguments
-    function_call = response.function_calls[0]
-
-    tool_name = function_call.name
-    arguments = dict(function_call.args or {})
-
-    print(f"\nTool requested: {tool_name}")
-    print(f"Arguments: {arguments}")
-
-    # Step 4: Find and execute the matching function
-    tool_function = TOOL_REGISTRY.get(tool_name)
-
-    if tool_function is None:
-        result = {
-            "status": "error",
-            "message": f"Unknown tool: {tool_name}"
-        }
-
-    else:
-        try:
-            result = tool_function(**arguments)
-
-        except Exception as e:
-            result = {
-                "status": "error",
-                "message": str(e)
-            }
-
-    print(f"Tool result: {result}")
-
-    # Step 5: Send the result back to Gemini
-    tool_response = types.Part.from_function_response(
-        name=tool_name,
-        response=result
+    return (
+        f"Agent stopped after {MAX_STEPS} steps "
+        "without reaching a final answer."
     )
-
-    final_response = chat.send_message(
-        message=[tool_response]
-    )
-
-    # Step 6: Return the final answer
-    return final_response.text or "No final answer returned."
