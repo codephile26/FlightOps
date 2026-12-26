@@ -20,6 +20,16 @@ FLIGHTS = {
         "terminal": "T2",
         "delay_minutes": 45,
         "tail_number": "VT-XYZ"
+    },
+    "AI305": {
+            "status": "Delayed",
+            "departure_airport": "BLR",
+            "arrival_airport": "BOM",
+            "departure_time": "00:00",
+            "gate": "A07",
+            "terminal": "T2",
+            "delay_minutes": 45,
+            "tail_number": "VT-XYZ"
     }
 }
 
@@ -98,5 +108,11 @@ WEATHER = {
         "visibility_km": 10,
         "wind_kmph": 12,
         "temperature_c": 28
+    },
+    "BLR": {
+            "condition": "Fog",
+            "visibility_km": 0.5,
+            "wind_kmph": 20,
+            "temperature_c": 30
     }
 }

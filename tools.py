@@ -62,19 +62,30 @@ def find_available_gate(terminal):
     }
 
 def get_weather(airport):
-    weather = WEATHER.get(airport.upper())
+    try:
+        # Simulate weather service failure
+        if airport.upper() == "BLR":
+            raise ConnectionError("Weather service unavailable")
 
-    if weather is None:
+        weather = WEATHER.get(airport.upper())
+
+        if weather is None:
+            return {
+                "status": "not_found",
+                "message": f"Weather details for airport {airport} is not found in our records"
+            }
+
         return {
-            "status":"not_found",
-            "message":f"Weather details for airport {airport} is not found in our records"
+            "airport": airport,
+            **weather
         }
 
-    return {
-        "airport" : airport,
-        **weather
-    }
-
+    except ConnectionError as e:
+        return {
+            "status": "error",
+            "message": str(e)
+        }
+    
 def lookup_aircraft(aircraft_type):
     aircraft = AIRCRAFT.get(aircraft_type.upper())
 

@@ -11,9 +11,7 @@ def main():
 
     while True:
 
-        question = input(
-            "\nEnter your question (or 'exit'): "
-        )
+        question = input("\nEnter your question (or 'exit'): ")
 
         if question.strip().lower() == "exit":
             print("Exiting FlightOps.")
