@@ -69,6 +69,9 @@ agent_config = types.GenerateContentConfig(
 
 
 def run_agent(question):
+
+    tool_history = []
+
     chat = client.chats.create(
         model=MODEL_NAME,
         config=agent_config
@@ -82,7 +85,10 @@ def run_agent(question):
 
         # Check whether the model has finished
         if not response.function_calls:
-            return response.text or "No answer returned."
+            return (
+                response.text or "No answer returned.",
+                tool_history
+            )
 
         tool_responses = []
 
@@ -109,6 +115,7 @@ def run_agent(question):
                 try:
                     result = tool_function(**arguments)
 
+
                 except Exception as e:
                     result = {
                         "status": "error",
@@ -116,6 +123,12 @@ def run_agent(question):
                     }
 
             print(f"Tool result: {result}")
+
+            tool_history.append({
+                    "tool_name": tool_name,
+                    "arguments": arguments,
+                    "result": result
+            })
 
             tool_response = types.Part.from_function_response(
                 name=tool_name,
@@ -131,9 +144,6 @@ def run_agent(question):
 
     # Check if the last allowed step produced a final answer
     if not response.function_calls:
-        return response.text or "No answer returned."
+        return response.text or "No answer returned.", tool_history
 
-    return (
-        f"Agent stopped after {MAX_STEPS} steps "
-        "without reaching a final answer."
-    )
+    return (f"Agent stopped after {MAX_STEPS} steps without reaching a final answer."),tool_history
