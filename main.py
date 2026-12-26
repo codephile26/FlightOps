@@ -1,4 +1,5 @@
 from agent import run_agent
+from planner import generate_plan
 
 
 def main():
@@ -8,6 +9,7 @@ def main():
     print("=" * 50)
 
     while True:
+        
 
         question = input(
             "\nEnter your question (or 'exit'): "
@@ -21,9 +23,18 @@ def main():
             continue
 
         try:
+            #Step 1 : Generate the plan
+            plan = generate_plan(question)
+
+            # Step 2: Display the goal and plan
+            print("\n--- Goal and Plan --- \n")
+            print(plan)
+
+            #Step 3: Run the agent
+            print("\n --- Agent Execution ---\n")
             answer = run_agent(question)
 
-            print("\nFlightOps:")
+            print("\nFlightOps Answer:")
             print(answer)
 
         except Exception as e:

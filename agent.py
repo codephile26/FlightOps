@@ -69,7 +69,6 @@ agent_config = types.GenerateContentConfig(
 
 
 def run_agent(question):
-
     chat = client.chats.create(
         model=MODEL_NAME,
         config=agent_config
