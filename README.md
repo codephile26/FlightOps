@@ -192,7 +192,7 @@ I tested four configurations to compare the effect of tool descriptions and syst
 
 For the tested flight status question, all four configurations selected `get_flight_status` with the correct argument for flight `AI203` and returned gate `B12` in one tool call. In the vague-description, minimal-prompt configuration, the planner referred to `get_flight_details`, but the agent executed the correct tool.
 
-The results do not establish that either tool descriptions or system prompts had a greater impact on tool selection. More questions and multi-tool scenarios would be needed to compare them more reliably.
+The results do not establish that either tool descriptions or system prompts had a greater impact on tool selection.
 
 ## 8. Error Handling
 
