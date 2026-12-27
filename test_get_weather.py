@@ -1,3 +1,5 @@
+# Test file for get_weather tool. Helps to test service failure scenario
+
 from tools import get_weather
 
 print(get_weather("DEL"))

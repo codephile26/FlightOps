@@ -1,4 +1,4 @@
-# data.py
+# Stores mock airline operational data
 
 FLIGHTS = {
     "AI203": {

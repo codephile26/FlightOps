@@ -1,3 +1,5 @@
+# Declares and describes the tools for the model
+
 FLIGHT_STATUS_SCHEMA = {
     "name": "get_flight_status",
     "description": (

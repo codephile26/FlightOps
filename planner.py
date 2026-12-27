@@ -1,3 +1,5 @@
+# Generates the goal and execution plan
+
 from agent import client
 from config import MODEL_NAME
 

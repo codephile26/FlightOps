@@ -1,3 +1,5 @@
+# Accepts user questions and orchestrates execution
+
 import traceback
 from agent import run_agent
 from planner import generate_plan

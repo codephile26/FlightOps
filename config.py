@@ -1,3 +1,5 @@
+# Loads environment variables and model configuration
+
 import os
 from dotenv import load_dotenv
 
