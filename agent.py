@@ -1,13 +1,8 @@
 from google import genai
 from google.genai import types
 
-from config import MODEL_NAME
+from config import GEMINI_API_KEY, MODEL_NAME
 from schemas import TOOL_SCHEMAS
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
 from tools import *
 
 TOOL_REGISTRY = {
@@ -40,11 +35,7 @@ Do not claim a flight will depart on time based only
 on its scheduled departure time.
 """
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 MAX_STEPS = 6
-
-if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY is not configured")
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
